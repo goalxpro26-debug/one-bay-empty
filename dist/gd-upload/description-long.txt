@@ -1,0 +1,9 @@
+One Bay Empty is a cosy sliding puzzle set in a snowy coin laundromat in Hokkaido, after closing time. Snow falls past the frosty window, the lamps are warm, and a row of salvaged washer drums waits to be refitted before morning. There is one catch, and it is the whole game: only one bay is ever empty. That single gap is your only workspace, so every drum you move has to travel through it, one slide at a time.
+
+Tap a drum next to the empty bay and it slides in with a rumble and a coin chime. Each drum carries gold pips showing its weight, and sliding it costs that many coins: light drums cost 1, heavy drums cost 3. The coin budget is tight, so the order you choose matters as much as the destination. A heavy drum slid twice can sink a level that a patient route through the empty bay would have saved.
+
+Your goal is simple to read and tricky to reach: line the drums up in number order, left to right along the top row, then left to right along the bottom row, with the empty bay last. A gold tick marks every drum already home. Finish inside the budget to earn stars, and chase the mission on every level for bonus points: never slide the same drum twice in a row, spare the heavy drums, use every weight, let the biggest drum rest, solve swiftly, or finish frugally.
+
+There are 12 hand-tuned levels, from three-bay rows on the first snowy night to full four-bay rows by morning opening, plus an endless mode of waves where three failed budgets end the run. Progress, stars and your best endless wave are saved automatically. Undo is always free, so experiment boldly and plan around the gap.
+
+All art is original and hand-drawn in code, from the seven coloured drums to the falling snow, and every sound, from drum rumbles and coin chimes to the soft winter music, is synthesized for this game. No downloads, no fuss: just you, the drums, the coins, and one bay empty.

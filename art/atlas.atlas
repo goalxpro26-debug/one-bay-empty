@@ -1,0 +1,53 @@
+images {
+  image: "/art/background.png"
+}
+images {
+  image: "/art/title.png"
+}
+images {
+  image: "/art/drum1.png"
+}
+images {
+  image: "/art/drum2.png"
+}
+images {
+  image: "/art/drum3.png"
+}
+images {
+  image: "/art/drum4.png"
+}
+images {
+  image: "/art/drum5.png"
+}
+images {
+  image: "/art/drum6.png"
+}
+images {
+  image: "/art/drum7.png"
+}
+images {
+  image: "/art/bay_empty.png"
+}
+images {
+  image: "/art/coin.png"
+}
+images {
+  image: "/art/panel.png"
+}
+images {
+  image: "/art/star.png"
+}
+images {
+  image: "/art/lock.png"
+}
+images {
+  image: "/art/check.png"
+}
+images {
+  image: "/art/particle.png"
+}
+images {
+  image: "/art/snowflake.png"
+}
+margin: 2
+extrude_borders: 2

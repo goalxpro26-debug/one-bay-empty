@@ -1,0 +1,908 @@
+-- One Bay Empty: view. Owns screens, the bays, drum buttons,
+-- input, animations, autoplay bot, document.title state.
+-- Controller (game#game) owns save/flow/ads/music.
+local model = require("main.model")
+local levels = require("main.levels")
+local sfx = require("main.sfx")
+local tweener = require("tweener.tweener")
+
+local W, H = 1136, 640
+local NAVY = vmath.vector4(0.05, 0.12, 0.20, 1)
+local CREAM = vmath.vector4(0.98, 0.95, 0.86, 1)
+local CORAL = vmath.vector4(0.91, 0.40, 0.30, 1)
+local TEAL = vmath.vector4(0.13, 0.63, 0.62, 1)
+local GOLD = vmath.vector4(0.96, 0.78, 0.28, 1)
+local WHITE = vmath.vector4(1, 1, 1, 1)
+local DIM = vmath.vector4(0.62, 0.68, 0.76, 1)
+local DRUM_COLORS = {
+  vmath.vector4(0.91, 0.40, 0.30, 1),
+  vmath.vector4(0.13, 0.63, 0.62, 1),
+  vmath.vector4(0.93, 0.70, 0.17, 1),
+  vmath.vector4(0.57, 0.36, 0.66, 1),
+  vmath.vector4(0.33, 0.59, 0.86, 1),
+  vmath.vector4(0.77, 0.27, 0.33, 1),
+  vmath.vector4(0.38, 0.75, 0.51, 1),
+}
+
+-- forward declarations (closures below reference these)
+local render_title, render_howto, render_levels, render_play
+local render_win, render_lose, render_runover, render_pause
+local try_slide, finish_level, update_title, set_dbg, banner
+local do_undo, do_reset, draw_bays, slot_center
+
+local function v3(x, y, z)
+  return vmath.vector3(x, y, (z or 0) * 0.01)
+end
+local function node_alive(n)
+  if not n then return false end
+  local ok = pcall(gui.get_position, n)
+  return ok
+end
+
+local function clear_nodes(self)
+  for _, n in ipairs(self.nodes) do
+    if node_alive(n) then gui.delete_node(n) end
+  end
+  self.nodes = {}
+  self.buttons = {}
+  self.drum_nodes = {}
+  self.snow = {}
+  self.banner_node = nil
+  self.mute_label = nil
+end
+
+local function track(self, node)
+  self.nodes[#self.nodes + 1] = node
+  return node
+end
+
+local function box(self, x, y, w, h, color, z)
+  local n = track(self, gui.new_box_node(v3(x, y, z or 0),
+    v3(w, h, 0)))
+  gui.set_color(n, color)
+  return n
+end
+
+local function image(self, x, y, w, h, flipbook, z, color)
+  local n = track(self, gui.new_box_node(v3(x, y, z or 0),
+    v3(w, h, 0)))
+  gui.set_texture(n, "atlas")
+  gui.play_flipbook(n, flipbook)
+  if color then gui.set_color(n, color) end
+  return n
+end
+
+local function text(self, x, y, str, scale, color, z, pivot)
+  local n = track(self, gui.new_text_node(v3(x, y, z or 5), str))
+  gui.set_scale(n, v3(scale, scale, 1))
+  gui.set_color(n, color or CREAM)
+  gui.set_pivot(n, pivot or gui.PIVOT_CENTER)
+  return n
+end
+
+local function button(self, x, y, w, h, label, action, arg, color)
+  local n = box(self, x, y, w, h, color or CORAL, 3)
+  local t = text(self, x, y, label, h >= 64 and 1.15 or 0.85,
+    WHITE, 6)
+  self.buttons[#self.buttons + 1] = { x = x, y = y, w = w, h = h,
+    action = action, arg = arg, node = n, label = t }
+  return n
+end
+
+local function background(self)
+  image(self, W / 2, H / 2, W, H, "background", -5)
+  -- gentle falling snow over every screen
+  self.snow = {}
+  for i = 1, 22 do
+    local x = (i * 173) % W
+    local y = (i * 97) % H
+    local s = 7 + (i % 4) * 3
+    local n = image(self, x, y, s, s, "particle", 18,
+      vmath.vector4(1, 1, 1, 0.55))
+    self.snow[i] = { node = n, x = x, y = y,
+                     speed = 22 + (i % 5) * 9 }
+  end
+end
+
+local function mute_button(self, x, y)
+  button(self, x, y, 110, 44,
+    self.muted and "SOUND OFF" or "SOUND ON", "mute", nil, NAVY)
+  self.mute_label = self.buttons[#self.buttons].label
+end
+
+set_dbg = function(self, dbg)
+  self.dbg = dbg
+  update_title(self)
+end
+
+banner = function(self, str, color)
+  if self.banner_node and node_alive(self.banner_node) then
+    gui.delete_node(self.banner_node)
+    for i, n in ipairs(self.nodes) do
+      if n == self.banner_node then table.remove(self.nodes, i) end
+    end
+  end
+  box(self, 380, 556, 720, 38,
+    vmath.vector4(0.05, 0.12, 0.20, 0.82), 19)
+  self.banner_node = text(self, 380, 556, str, 0.92,
+    color or GOLD, 20)
+  gui.animate(self.banner_node, "color.w", 0, gui.EASING_LINEAR,
+    0.6, 1.6)
+end
+
+update_title = function(self)
+  if not html5 then return end
+  local def, st = self.def, self.st
+  local parts = {
+    "OBE",
+    "screen=" .. (self.screen or "title"),
+    "level=" .. (self.level or 0),
+    "cols=" .. (def and def.cols or 0),
+    "perm=" .. (st and table.concat(st.perm, ",") or ""),
+    "start=" .. (def and table.concat(def.start, ",") or ""),
+    "coins=" .. (st and st.coins or 0),
+    "budget=" .. (def and def.budget or 0),
+    "moves=" .. (st and st.moves or 0),
+    "last=" .. (st and st.last or 0),
+    "repeats=" .. (st and st.repeats or 0),
+    "heavy=" .. (st and st.heavy or 0),
+    "big=" .. (st and st.big or 0),
+    "weights=" .. (st and st.weights or 0),
+    "mission=" .. (def and def.mission or ""),
+    "param=" .. (def and def.param or 0),
+    "missionok=" .. (self.missionok and 1 or 0),
+    "score=" .. (self.score or 0),
+    "stars=" .. (self.stars_won or 0),
+    "unlocked=" .. (self.unlocked or 1),
+    "endless=" .. (self.endless and 1 or 0),
+    "wave=" .. (self.wave or 0),
+    "fails=" .. (self.fails or 0),
+    "paused=" .. (self.paused and 1 or 0),
+    "muted=" .. (self.muted and 1 or 0),
+    "auto=" .. (self.auto and 1 or 0),
+    "dbg=" .. (self.dbg or ""),
+  }
+  local title = table.concat(parts, "|")
+  if title ~= self.last_title then
+    self.last_title = title
+    html5.run("document.title = '" .. title .. "'")
+  end
+end
+
+-- Bay geometry: two rows, top row is slots 1..cols.
+slot_center = function(cols, slot)
+  local w = cols == 4 and 168 or 210
+  local gap = cols == 4 and 12 or 16
+  local total = cols * w + (cols - 1) * gap
+  local x0 = 20 + (720 - total) / 2 + w / 2
+  local col = (slot - 1) % cols
+  local row = math.floor((slot - 1) / cols) -- 0 top, 1 bottom
+  return x0 + col * (w + gap), row == 0 and 442 or 232, w, 185
+end
+
+-- Draw all bays for perm. Drum nodes grouped for slide animation.
+draw_bays = function(self, perm, cols)
+  self.drum_nodes = {}
+  for slot = 1, 2 * cols do
+    local cx, cy, w, h = slot_center(cols, slot)
+    local drum = perm[slot]
+    -- home marker: the drum number that belongs in this bay
+    if drum == 0 then
+      local n = image(self, cx, cy, w, h, "bay_empty", 2)
+      local t = text(self, cx, cy + 18, "EMPTY", 1.05, GOLD, 6)
+      local t2 = text(self, cx, cy - 16, "one workspace", 0.66,
+        CREAM, 6)
+      self.buttons[#self.buttons + 1] = { x = cx, y = cy, w = w,
+        h = h, action = "empty", node = n, label = t }
+      self.drum_nodes[0] = { { node = n, x = cx, y = cy },
+        { node = t, x = cx, y = cy + 18 },
+        { node = t2, x = cx, y = cy - 16 } }
+    else
+      local n = image(self, cx, cy, w, h, "drum" .. drum, 2)
+      local num = text(self, cx, cy - 14, tostring(drum), 1.7,
+        WHITE, 6)
+      local grp = { { node = n, x = cx, y = cy },
+                    { node = num, x = cx, y = cy - 14 } }
+      if drum == slot then
+        local c = image(self, cx + w / 2 - 24, cy + h / 2 - 24,
+          34, 34, "check", 7, GOLD)
+        grp[#grp + 1] = { node = c, x = cx + w / 2 - 24,
+                          y = cy + h / 2 - 24 }
+      end
+      text(self, cx, cy + h / 2 - 18,
+        "bay " .. slot, 0.62, NAVY, 6)
+      self.drum_nodes[drum] = grp
+      self.buttons[#self.buttons + 1] = { x = cx, y = cy, w = w,
+        h = h, action = "slide", arg = drum, node = n,
+        label = num }
+    end
+  end
+end
+
+local function burst(self, x, y, color)
+  for k = 1, 10 do
+    local a = k * math.pi / 5
+    local n = image(self, x, y, 16, 16, "particle", 15, color)
+    gui.animate(n, "position", v3(x + 90 * math.cos(a),
+      y + 90 * math.sin(a), 15), gui.EASING_OUTQUAD, 0.55)
+    gui.animate(n, "color.w", 0, gui.EASING_LINEAR, 0.55, 0,
+      function()
+        if node_alive(n) then gui.delete_node(n) end
+      end)
+  end
+end
+
+----------------------------------------------------------------
+-- Screens
+----------------------------------------------------------------
+render_title = function(self)
+  clear_nodes(self)
+  self.screen = "title"
+  self.auto = false
+  background(self)
+  image(self, W / 2, 502, 820, 219, "title", 1)
+  -- decorative drums + the one empty bay, left of the buttons
+  local deco = { 2, 5, 7, 0 }
+  for i, drum in ipairs(deco) do
+    local col = (i - 1) % 2
+    local row = math.floor((i - 1) / 2)
+    local x, y = 138 + col * 176, 330 - row * 196
+    if drum == 0 then
+      image(self, x, y, 160, 176, "bay_empty", 2)
+      text(self, x, y + 14, "EMPTY", 0.95, GOLD, 6)
+    else
+      image(self, x, y, 160, 176, "drum" .. drum, 2)
+      text(self, x, y - 13, tostring(drum), 1.5, WHITE, 6)
+    end
+  end
+  local total_stars = 0
+  for _, s in pairs(self.stars_table or {}) do
+    total_stars = total_stars + s
+  end
+  box(self, 720, 378, 600, 58,
+    vmath.vector4(0.05, 0.12, 0.20, 0.88), 2)
+  text(self, 720, 392,
+    "Refit the drums. Only one bay is ever empty.",
+    0.92, CREAM, 5)
+  text(self, 720, 362,
+    "Stars " .. total_stars .. "/36   Endless best wave "
+      .. (self.endless_best or 0), 0.8, GOLD, 5)
+  button(self, 700, 300, 300, 72, "PLAY", "play")
+  button(self, 545, 200, 260, 60, "LEVELS", "levels", nil, TEAL)
+  button(self, 855, 200, 260, 60, "ENDLESS", "endless", nil, TEAL)
+  button(self, 700, 120, 260, 56, "HOW TO PLAY", "howto", nil, NAVY)
+  mute_button(self, 1030, 600)
+  update_title(self)
+end
+
+render_howto = function(self)
+  clear_nodes(self)
+  self.screen = "howto"
+  background(self)
+  image(self, W / 2, 340, 860, 520, "panel", 1)
+  text(self, W / 2, 552, "HOW TO PLAY", 1.5, GOLD, 5)
+  local lines = {
+    "A snowy coin laundromat in Hokkaido, after closing.",
+    "You refit salvaged washer drums before morning, but",
+    "only one bay is ever empty: it is your only workspace.",
+    "",
+    "Tap a drum next to the empty bay to slide it in.",
+    "Each slide costs coins: the gold pips on a drum are",
+    "its weight, 1, 2 or 3 coins. Heavy drums are dear.",
+    "",
+    "Line the drums up 1, 2, 3 and on, left to right,",
+    "top row then bottom row, empty bay last. Finish",
+    "inside the coin budget. Undo is free.",
+    "Keys: P pause, M mute, Z undo, Enter confirm.",
+  }
+  for i, line in ipairs(lines) do
+    text(self, W / 2, 512 - (i - 1) * 30, line, 0.82, CREAM, 5)
+  end
+  button(self, 568, 80, 240, 56, "CLOSE", "close_howto")
+  update_title(self)
+end
+
+render_levels = function(self)
+  clear_nodes(self)
+  self.screen = "levels"
+  self.auto = false
+  background(self)
+  text(self, W / 2, 592, "LAUNDROMAT BAYS", 1.6, GOLD, 5)
+  for n = 1, #levels.LEVELS do
+    local col = (n - 1) % 4
+    local row = math.floor((n - 1) / 4)
+    local x, y = 218 + col * 240, 460 - row * 150
+    local locked = n > (self.unlocked or 1)
+    button(self, x, y, 200, 120, "", "level", n,
+      locked and DIM or TEAL)
+    text(self, x, y + 32, tostring(n), 1.6, WHITE, 6)
+    text(self, x, y - 6, levels.LEVELS[n].name, 0.66, CREAM, 6)
+    if locked then
+      image(self, x, y - 38, 34, 34, "lock", 6)
+    else
+      local s = (self.stars_table or {})[n] or 0
+      for i = 1, 3 do
+        image(self, x - 36 + (i - 1) * 36, y - 38, 30, 30, "star",
+          6, i <= s and GOLD or DIM)
+      end
+    end
+  end
+  button(self, 568, 70, 240, 56, "BACK", "menu")
+  update_title(self)
+end
+
+local function wrap2(str)
+  -- split mission text into two lines near the middle word
+  local words = {}
+  for w in string.gmatch(str, "%S+") do words[#words + 1] = w end
+  local half = math.ceil(#words / 2)
+  local a, b = {}, {}
+  for i, w in ipairs(words) do
+    if i <= half then a[#a + 1] = w else b[#b + 1] = w end
+  end
+  return table.concat(a, " "), table.concat(b, " ")
+end
+
+render_play = function(self)
+  clear_nodes(self)
+  self.screen = "play"
+  local def, st = self.def, self.st
+  background(self)
+  -- top bar
+  local title_str = self.endless
+    and ("Endless Wave " .. self.wave
+      .. "   Fails " .. self.fails .. "/3")
+    or ("Level " .. self.level .. ": " .. def.name)
+  text(self, 24, 612, title_str, 1.0, CREAM, 5, gui.PIVOT_W)
+  mute_button(self, 918, 616)
+  button(self, 982, 616, 56, 44, "II", "pause", nil, NAVY)
+  button(self, 1062, 616, 92, 44, "MENU", "menu", nil, NAVY)
+  -- the bays
+  draw_bays(self, st.perm, def.cols)
+  -- hint bar under the bays
+  box(self, 380, 92, 720, 36,
+    vmath.vector4(0.05, 0.12, 0.20, 0.72), 1)
+  text(self, 380, 92,
+    "Tap a drum next to the empty bay. Gold pips are its coin cost.",
+    0.74, CREAM, 5)
+  -- right panel: coins, mission, undo/reset
+  box(self, 936, 500, 352, 96,
+    vmath.vector4(0.05, 0.12, 0.20, 0.94), 1)
+  image(self, 812, 524, 46, 46, "coin", 4)
+  text(self, 960, 524,
+    "Coins " .. st.coins .. " / " .. def.budget, 1.1,
+    st.coins <= def.budget and GOLD or CORAL, 5)
+  box(self, 936, 484, 300, 18, NAVY, 2)
+  local frac = math.min(1, st.coins / def.budget)
+  if frac > 0 then
+    box(self, 936 - 150 + 150 * frac, 484, 300 * frac, 18,
+      st.coins >= def.budget - 2 and CORAL or GOLD, 3)
+  end
+  text(self, 936, 462, "coin budget", 0.62, DIM, 5)
+  box(self, 936, 404, 352, 76,
+    vmath.vector4(0.05, 0.12, 0.20, 0.94), 1)
+  local m1, m2 = wrap2(model.mission_text(def))
+  local mcol = model.mission_live(def, st) and GOLD or DIM
+  text(self, 936, 420, m1, 0.68, mcol, 5)
+  text(self, 936, 392, m2, 0.68, mcol, 5)
+  text(self, 936, 348, "Slides " .. st.moves, 0.9, CREAM, 5)
+  button(self, 848, 292, 160, 58, "UNDO", "undo", nil, NAVY)
+  button(self, 1024, 292, 160, 58, "RESET", "reset", nil, NAVY)
+  image(self, 936, 196, 84, 84, "snowflake", 3)
+  self.flake_node = self.nodes[#self.nodes]
+  text(self, 936, 132, "Order: 1 2 3 ...", 0.78, CREAM, 5)
+  text(self, 936, 104, "empty bay last", 0.78, GOLD, 5)
+  update_title(self)
+end
+
+local function panel_screen(self, heading)
+  clear_nodes(self)
+  background(self)
+  image(self, W / 2, 340, 640, 470, "panel", 1)
+  text(self, W / 2, 520, heading, 1.7, GOLD, 5)
+end
+
+render_win = function(self, message)
+  panel_screen(self, self.endless and "WAVE CLEAR!"
+    or "BAYS REFITTED!")
+  self.screen = "win"
+  self.auto = false
+  image(self, 300, 360, 120, 120, "coin", 4)
+  for i = 1, 3 do
+    local s = image(self, W / 2 - 90 + (i - 1) * 90, 452, 72, 72,
+      "star", 5, i <= (message.stars or 0) and GOLD or DIM)
+    gui.set_scale(s, v3(0.2, 0.2, 1))
+    gui.animate(s, "scale", v3(1, 1, 1), gui.EASING_OUTBACK, 0.45,
+      0.15 * i)
+  end
+  text(self, W / 2, 392, "Coins " .. (message.coins or 0)
+    .. "   Budget " .. self.def.budget, 1.05, CREAM, 5)
+  text(self, W / 2, 352, "Score " .. (message.score or 0), 1.25,
+    GOLD, 5)
+  text(self, W / 2, 312,
+    message.missionok and "Mission complete +150"
+      or "Mission missed", 0.9,
+    message.missionok and TEAL or DIM, 5)
+  button(self, 568, 210, 300, 64,
+    self.endless and "NEXT WAVE" or "NEXT LEVEL", "next")
+  button(self, 568, 130, 260, 56, "REPLAY", "replay", nil, TEAL)
+  button(self, 568, 60, 260, 56, "MENU", "menu", nil, NAVY)
+  burst(self, W / 2, 452, GOLD)
+  update_title(self)
+end
+
+render_lose = function(self, message)
+  panel_screen(self, "OUT OF COINS")
+  self.screen = "lose"
+  self.auto = false
+  image(self, W / 2, 452, 96, 96, "coin", 4, DIM)
+  text(self, W / 2, 408, "Coins " .. (message.coins or 0)
+    .. "   Budget " .. self.def.budget, 1.1, CREAM, 5)
+  text(self, W / 2, 366,
+    "The coin box is empty. Plan around the empty bay:",
+    0.85, CREAM, 5)
+  text(self, W / 2, 334,
+    "heavy 3-coin drums are dear to slide twice.",
+    0.85, CREAM, 5)
+  if self.endless then
+    text(self, W / 2, 296, "Fails " .. self.fails .. "/3", 0.95,
+      CORAL, 5)
+  end
+  button(self, 568, 240, 300, 64, "TRY AGAIN", "try_again")
+  button(self, 568, 150, 260, 56, "MENU", "menu", nil, NAVY)
+  update_title(self)
+end
+
+render_runover = function(self, message)
+  panel_screen(self, "RUN OVER")
+  self.screen = "runover"
+  self.auto = false
+  image(self, 300, 360, 120, 120, "snowflake", 4)
+  text(self, W / 2, 452, "You reached wave " .. (message.wave or 1),
+    1.1, CREAM, 5)
+  text(self, W / 2, 408, "Run score " .. (message.score or 0)
+    .. "   Best wave " .. (message.best or 0), 0.95, GOLD, 5)
+  button(self, 568, 240, 300, 64, "NEW RUN", "new_run")
+  button(self, 568, 150, 260, 56, "MENU", "menu", nil, NAVY)
+  update_title(self)
+end
+
+render_pause = function(self)
+  self.pause_nodes = {}
+  local dim = gui.new_box_node(v3(W / 2, H / 2, 30), v3(W, H, 0))
+  gui.set_color(dim, vmath.vector4(0.03, 0.05, 0.10, 0.72))
+  self.pause_nodes[#self.pause_nodes + 1] = dim
+  local panel = gui.new_box_node(v3(W / 2, 340, 31), v3(480, 380, 0))
+  gui.set_texture(panel, "atlas")
+  gui.play_flipbook(panel, "panel")
+  self.pause_nodes[#self.pause_nodes + 1] = panel
+  local heading = gui.new_text_node(v3(W / 2, 492, 32),
+    self.user_paused and "PAUSED" or "AD BREAK")
+  gui.set_scale(heading, v3(1.5, 1.5, 1))
+  gui.set_color(heading, GOLD)
+  gui.set_pivot(heading, gui.PIVOT_CENTER)
+  self.pause_nodes[#self.pause_nodes + 1] = heading
+  self.pause_buttons = {}
+  if self.user_paused then
+    local defs = { { "RESUME", 410, "resume" },
+                   { "RESTART", 330, "restart" },
+                   { "MENU", 250, "menu" } }
+    for _, d in ipairs(defs) do
+      local b = gui.new_box_node(v3(568, d[2], 32), v3(280, 60, 0))
+      gui.set_color(b, CORAL)
+      self.pause_nodes[#self.pause_nodes + 1] = b
+      local t = gui.new_text_node(v3(568, d[2], 33), d[1])
+      gui.set_scale(t, v3(1.05, 1.05, 1))
+      gui.set_color(t, WHITE)
+      gui.set_pivot(t, gui.PIVOT_CENTER)
+      self.pause_nodes[#self.pause_nodes + 1] = t
+      self.pause_buttons[#self.pause_buttons + 1] =
+        { x = 568, y = d[2], w = 280, h = 60, action = d[3] }
+    end
+  end
+end
+
+local function clear_pause(self)
+  for _, n in ipairs(self.pause_nodes or {}) do
+    if node_alive(n) then gui.delete_node(n) end
+  end
+  self.pause_nodes = {}
+  self.pause_buttons = {}
+end
+
+----------------------------------------------------------------
+-- Gameplay actions
+----------------------------------------------------------------
+finish_level = function(self)
+  local def, st = self.def, self.st
+  self.auto = false
+  self.missionok = model.mission_ok(def, st)
+  if model.solved(st.perm) and st.coins <= def.budget then
+    self.stars_won = model.stars(def, st.coins)
+    self.score = model.score(def.budget, st.coins, self.missionok)
+    set_dbg(self, "win")
+    sfx.play("sfx_win")
+    sfx.play("sfx_star")
+    sfx.play("sfx_steam")
+    msg.post("game#game", "level_won", { score = self.score,
+      stars = self.stars_won, coins = st.coins,
+      missionok = self.missionok })
+  else
+    self.stars_won = 0
+    self.score = 0
+    set_dbg(self, "lose")
+    sfx.play("sfx_lose")
+    msg.post("game#game", "level_lost", { coins = st.coins })
+  end
+end
+
+try_slide = function(self, drum)
+  if self.screen ~= "play" then return end
+  if self.paused then
+    set_dbg(self, "refuse-paused")
+    return
+  end
+  if self.animating then
+    self.pending = drum
+    return
+  end
+  local def, st = self.def, self.st
+  local old_perm = {}
+  for i = 1, #st.perm do old_perm[i] = st.perm[i] end
+  local ok, info = model.slide(def, st, drum)
+  if not ok then
+    set_dbg(self, "refuse-" .. info)
+    sfx.play("sfx_refuse")
+    banner(self,
+      "Too far: only drums next to the empty bay slide.", CORAL)
+    return
+  end
+  set_dbg(self, "slid")
+  sfx.play("sfx_slide")
+  sfx.play("sfx_coin")
+  if info == 3 then sfx.play("sfx_heavy") end
+  -- chime for any drum that just landed in its home bay
+  for i = 1, #st.perm do
+    if old_perm[i] ~= i and st.perm[i] == i then
+      sfx.play("sfx_align")
+    end
+  end
+  self.animating = true
+  render_play(self)
+  -- start the moved drum (and the empty bay) at their old
+  -- centres, tween to the new ones
+  local old_slot = model.drum_slot(old_perm, drum)
+  local new_slot = model.drum_slot(st.perm, drum)
+  local ox, oy = slot_center(def.cols, old_slot)
+  local nx, ny = slot_center(def.cols, new_slot)
+  local groups = { self.drum_nodes[drum], self.drum_nodes[0] }
+  local offsets = { { ox - nx, oy - ny }, { nx - ox, ny - oy } }
+  for gi, grp in ipairs(groups) do
+    if grp then
+      for _, item in ipairs(grp) do
+        if node_alive(item.node) then
+          gui.set_position(item.node,
+            v3(item.x + offsets[gi][1], item.y + offsets[gi][2],
+               4))
+        end
+      end
+    end
+  end
+  tweener.tween("outquad", 0, 1, 0.34,
+    function(value, is_end)
+      for gi, grp in ipairs(groups) do
+        if grp then
+          for _, item in ipairs(grp) do
+            if node_alive(item.node) then
+              gui.set_position(item.node, v3(
+                item.x + offsets[gi][1] * (1 - value),
+                item.y + offsets[gi][2] * (1 - value), 4))
+            end
+          end
+        end
+      end
+      if is_end then
+        self.animating = false
+        if self.screen == "play" then
+          if model.solved(st.perm) or st.coins > def.budget then
+            self.pending = nil
+            finish_level(self)
+          else
+            render_play(self)
+            local pending = self.pending
+            self.pending = nil
+            if pending and not self.paused then
+              try_slide(self, pending)
+            end
+          end
+        end
+      end
+    end)
+  update_title(self)
+end
+
+do_undo = function(self)
+  if self.screen ~= "play" then return end
+  if self.animating then return end
+  if self.paused then
+    set_dbg(self, "refuse-paused")
+    return
+  end
+  self.auto = false
+  if model.undo(self.st) then
+    set_dbg(self, "undo")
+    sfx.play("sfx_undo")
+    render_play(self)
+  else
+    set_dbg(self, "refuse-undo")
+    sfx.play("sfx_refuse")
+    banner(self, "Nothing to undo", CORAL)
+  end
+end
+
+do_reset = function(self)
+  if self.screen ~= "play" or self.animating then return end
+  if self.paused then
+    set_dbg(self, "refuse-paused")
+    return
+  end
+  self.auto = false
+  self.st = model.new_state(self.def)
+  set_dbg(self, "reset")
+  sfx.play("sfx_undo")
+  render_play(self)
+end
+
+local function handle_action(self, action, arg)
+  if action ~= "slide" and action ~= "empty" then
+    sfx.play("sfx_click")
+  end
+  if action == "play" then msg.post("game#game", "ui_play")
+  elseif action == "levels" then msg.post("game#game", "ui_levels")
+  elseif action == "endless" then msg.post("game#game", "ui_endless")
+  elseif action == "howto" then render_howto(self)
+  elseif action == "close_howto" then render_title(self)
+  elseif action == "menu" then
+    self.auto = false
+    clear_pause(self)
+    msg.post("game#game", "ui_menu")
+  elseif action == "level" then
+    if arg > (self.unlocked or 1) then
+      set_dbg(self, "refuse-locked")
+      sfx.play("sfx_refuse")
+      banner(self, "Level locked", CORAL)
+    else
+      msg.post("game#game", "ui_level", { level = arg })
+    end
+  elseif action == "slide" then
+    self.auto = false
+    try_slide(self, arg)
+  elseif action == "empty" then
+    self.auto = false
+    set_dbg(self, "refuse-empty")
+    sfx.play("sfx_refuse")
+    banner(self, "That bay stays empty. Slide a drum into it.",
+      CORAL)
+  elseif action == "undo" then do_undo(self)
+  elseif action == "reset" then do_reset(self)
+  elseif action == "pause" then msg.post("game#game", "ui_pause")
+  elseif action == "resume" then msg.post("game#game", "ui_pause")
+  elseif action == "restart" then
+    clear_pause(self)
+    msg.post("game#game", "ui_replay")
+  elseif action == "mute" then msg.post("game#game", "ui_mute")
+  elseif action == "next" then msg.post("game#game", "ui_next")
+  elseif action == "replay" then msg.post("game#game", "ui_replay")
+  elseif action == "try_again" then
+    msg.post("game#game", "ui_try_again")
+  elseif action == "new_run" then
+    msg.post("game#game", "ui_new_run")
+  end
+end
+
+----------------------------------------------------------------
+-- Defold lifecycle
+----------------------------------------------------------------
+function init(self)
+  msg.post(".", "acquire_input_focus")
+  self.nodes, self.buttons = {}, {}
+  self.pause_nodes, self.pause_buttons = {}, {}
+  self.drum_nodes, self.snow = {}, {}
+  self.screen = "title"
+  self.level, self.wave, self.fails = 0, 0, 0
+  self.unlocked, self.stars_table, self.endless_best = 1, {}, 0
+  self.muted, self.paused, self.user_paused = false, false, false
+  self.auto, self.animating = false, false
+  self.score, self.stars_won, self.missionok = 0, 0, false
+  self.dbg, self.phase = "", 0
+end
+
+function update(self, dt)
+  self.phase = self.phase + dt
+  -- falling snow
+  for _, s in ipairs(self.snow or {}) do
+    if node_alive(s.node) then
+      s.y = s.y - s.speed * dt
+      s.x = s.x + math.sin(self.phase * 1.7 + s.speed) * 14 * dt
+      if s.y < -10 then s.y = H + 10 end
+      if s.x < -10 then s.x = W + 10 end
+      if s.x > W + 10 then s.x = -10 end
+      gui.set_position(s.node, v3(s.x, s.y, 18))
+    end
+  end
+  -- snowflake slowly turning on the play panel
+  if self.flake_node and node_alive(self.flake_node)
+      and self.screen == "play" then
+    gui.set_rotation(self.flake_node,
+      vmath.quat_rotation_z(self.phase * 0.25))
+  end
+  if self.auto and self.screen == "play" and not self.paused
+      and not self.animating then
+    self.auto_timer = (self.auto_timer or 0) + dt
+    if self.auto_timer >= 0.30 then
+      self.auto_timer = 0
+      if not self.auto_path then
+        local _, path = model.solve_from(self.def, self.st)
+        self.auto_path = path
+        if not path then
+          self.auto = false
+          set_dbg(self, "auto-stuck")
+        end
+      end
+      if self.auto_path and self.auto_path[1] then
+        local drum = table.remove(self.auto_path, 1)
+        try_slide(self, drum)
+      elseif self.auto then
+        self.auto = false
+        self.auto_path = nil
+      end
+    end
+  end
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == hash("show_title") then
+    self.unlocked = message.unlocked
+    self.stars_table = message.stars or {}
+    self.endless_best = message.endless_best or 0
+    self.muted = message.muted
+    self.paused, self.user_paused = false, false
+    self.endless = false
+    clear_pause(self)
+    render_title(self)
+  elseif message_id == hash("show_levels") then
+    self.unlocked = message.unlocked
+    self.stars_table = message.stars or {}
+    self.muted = message.muted
+    render_levels(self)
+  elseif message_id == hash("show_play") then
+    self.endless = message.endless
+    self.wave = message.wave or 0
+    self.fails = message.fails or 0
+    self.muted = message.muted
+    self.unlocked = message.unlocked or self.unlocked
+    self.paused, self.user_paused = false, false
+    self.auto, self.animating = false, false
+    self.auto_path = nil
+    self.score, self.stars_won, self.missionok = 0, 0, false
+    clear_pause(self)
+    if message.endless then
+      self.level = 0
+      self.def = model.endless_def(self.wave)
+    else
+      self.level = message.level
+      self.def = levels.LEVELS[message.level]
+    end
+    self.st = model.new_state(self.def)
+    set_dbg(self, "start")
+    render_play(self)
+  elseif message_id == hash("show_win") then
+    self.unlocked = message.unlocked or self.unlocked
+    render_win(self, message)
+  elseif message_id == hash("show_lose") then
+    self.fails = message.fails or self.fails
+    render_lose(self, message)
+  elseif message_id == hash("show_runover") then
+    self.fails = message.fails or 3
+    set_dbg(self, "runover")
+    render_runover(self, message)
+  elseif message_id == hash("set_paused") then
+    self.paused = message.paused
+    self.user_paused = message.user_paused
+    clear_pause(self)
+    if self.paused and self.screen == "play" then
+      render_pause(self)
+    end
+    update_title(self)
+  elseif message_id == hash("ad_pause") then
+    self.paused = true
+    update_title(self)
+  elseif message_id == hash("ad_resume") then
+    self.paused = self.user_paused or false
+    update_title(self)
+  elseif message_id == hash("set_muted") then
+    self.muted = message.muted
+    if self.mute_label and node_alive(self.mute_label) then
+      gui.set_text(self.mute_label,
+        self.muted and "SOUND OFF" or "SOUND ON")
+    end
+    update_title(self)
+  elseif message_id == hash("set_unlocked") then
+    self.unlocked = message.unlocked
+    set_dbg(self, "unlock")
+    update_title(self)
+  end
+end
+
+local function hit(b, x, y)
+  return math.abs(x - b.x) <= b.w / 2
+    and math.abs(y - b.y) <= b.h / 2
+end
+
+local function key_ok(self, name)
+  local now = socket.gettime()
+  self.key_times = self.key_times or {}
+  if now - (self.key_times[name] or 0) < 0.4 then return false end
+  self.key_times[name] = now
+  return true
+end
+
+function on_input(self, action_id, action)
+  if action_id == hash("touch") and action.pressed then
+    local x, y = action.x, action.y
+    if self.paused and self.screen == "play" then
+      for _, b in ipairs(self.pause_buttons or {}) do
+        if hit(b, x, y) then
+          handle_action(self, b.action, b.arg)
+          return
+        end
+      end
+      set_dbg(self, "refuse-paused")
+      return
+    end
+    for i = #self.buttons, 1, -1 do
+      local b = self.buttons[i]
+      if hit(b, x, y) then
+        handle_action(self, b.action, b.arg)
+        return
+      end
+    end
+  elseif action_id == hash("pause_key") and action.pressed and key_ok(self, "pause_key") then
+    if self.screen == "play" then
+      msg.post("game#game", "ui_pause")
+    end
+  elseif action_id == hash("mute_key") and action.pressed and key_ok(self, "mute_key") then
+    msg.post("game#game", "ui_mute")
+  elseif action_id == hash("undo_key") and action.pressed and key_ok(self, "undo_key") then
+    do_undo(self)
+  elseif action_id == hash("reset_key") and action.pressed and key_ok(self, "reset_key") then
+    do_reset(self)
+  elseif action_id == hash("auto_key") and action.pressed and key_ok(self, "auto_key") then
+    if self.screen == "play" and not self.paused then
+      self.auto = true
+      self.auto_path = nil
+      self.auto_timer = 1 -- play immediately
+      set_dbg(self, "auto")
+    end
+  elseif action_id == hash("hold_key") and action.pressed and key_ok(self, "hold_key") then
+    self.auto = false
+    self.auto_path = nil
+    set_dbg(self, "auto-off")
+  elseif action_id == hash("unlock_key") and action.pressed and key_ok(self, "unlock_key") then
+    if self.screen == "title" then
+      msg.post("game#game", "ui_unlock_all")
+    end
+  elseif action_id == hash("submit_key") and action.pressed and key_ok(self, "submit_key") then
+    if self.screen == "title" then handle_action(self, "play")
+    elseif self.screen == "win" then handle_action(self, "next")
+    elseif self.screen == "lose" then
+      handle_action(self, "try_again")
+    elseif self.screen == "runover" then
+      handle_action(self, "new_run")
+    elseif self.screen == "howto" then
+      handle_action(self, "close_howto")
+    elseif self.screen == "levels" then
+      handle_action(self, "menu")
+    end
+  end
+end

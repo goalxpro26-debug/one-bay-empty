@@ -1,0 +1,11 @@
+One Bay Empty - GameDistribution activation values
+Language: English
+Age Group: all five (Kids 0-12, Teens 13-17, Young Adults 18-25, Adults 26-54, Seniors 55+)
+Intended Target Audience: Male + Female
+Sub Type: Javascript
+Genre: Casual
+HTTPS Ready: check before the iframe preview
+Change Log version: 1.0.0
+Change Log: Initial release of One Bay Empty with 12 levels, missions, star ratings, and endless mode.
+Tags: logic, thinking, relaxing, matching, arcade (all portal-verified to exist; re-check in the picker at listing time, drop any empty chip)
+Note: game_id is PLACEHOLDER until the portal entry exists. Replace it with the HEX Game ID from the portal Upload tab, rebuild, re-verify, then upload. After upload, watch a complete ad in the portal iframe player, then Request Activation. Re-read Age Group and Intended Target Audience from the saved edit page first.

@@ -1,0 +1,227 @@
+-- One Bay Empty: controller. Owns save data, screen flow,
+-- GameDistribution ads, music. The view (gui#gui) owns the
+-- bays, drum buttons, input and animations.
+-- Model: main/model.lua (pure). All GD calls go through
+-- main/gd_ads.lua (guarded) so the game runs fine with no SDK.
+local sfx = require("main.sfx")
+local levels = require("main.levels")
+local gd = require("main.gd_ads")
+
+local GUI = "gui#gui"
+-- sys.get_save_file: bare filename loses progress on HTML5 reload.
+local SAVE_FILE = sys.get_save_file("one-bay-empty",
+  "one-bay-empty.save")
+
+local function fresh_save()
+  return { unlocked = 1, stars = {}, endless_best = 0,
+           endless_best_score = 0, muted = false,
+           played_once = false }
+end
+
+local function load_save()
+  local ok, data = pcall(sys.load, SAVE_FILE)
+  if ok and type(data) == "table"
+      and type(data.unlocked) == "number" then
+    data.stars = data.stars or {}
+    data.endless_best = data.endless_best or 0
+    data.endless_best_score = data.endless_best_score or 0
+    data.unlocked = math.max(1,
+      math.min(#levels.LEVELS, data.unlocked))
+    return data
+  end
+  return fresh_save()
+end
+
+local function persist(self)
+  pcall(sys.save, SAVE_FILE, self.save)
+end
+
+-- Effective audio mute: the game's own mute, an ad pause, or
+-- the user pause.
+local function apply_mute(self)
+  sfx.set_muted(self.save.muted or self.ad_paused
+    or self.user_paused)
+end
+
+local function show_title(self)
+  self.screen = "title"
+  self.paused = false
+  self.user_paused = false
+  apply_mute(self)
+  sfx.music("bgm_menu")
+  msg.post(GUI, "show_title", {
+    unlocked = self.save.unlocked, stars = self.save.stars,
+    endless_best = self.save.endless_best,
+    muted = self.save.muted,
+  })
+end
+
+local function show_levels(self)
+  self.screen = "levels"
+  msg.post(GUI, "show_levels", {
+    unlocked = self.save.unlocked, stars = self.save.stars,
+    muted = self.save.muted,
+  })
+end
+
+local function start_level(self, n)
+  n = math.max(1, math.min(#levels.LEVELS, n or 1))
+  self.level, self.endless = n, false
+  self.screen = "play"
+  self.user_paused = false -- fresh game clears stale pause
+  self.paused = false
+  apply_mute(self)
+  sfx.music("bgm_game")
+  msg.post(GUI, "show_play", { level = n, endless = false,
+    wave = 0, fails = 0, muted = self.save.muted,
+    unlocked = self.save.unlocked })
+end
+
+local function start_wave(self, wave)
+  self.endless, self.wave = true, wave
+  self.screen = "play"
+  self.user_paused = false
+  self.paused = false
+  apply_mute(self)
+  sfx.music("bgm_game")
+  msg.post(GUI, "show_play", { level = 0, endless = true,
+    wave = wave, fails = self.fails, muted = self.save.muted,
+    unlocked = self.save.unlocked })
+end
+
+local function set_paused(self, paused, user)
+  self.paused = paused
+  if user ~= nil then self.user_paused = user end
+  apply_mute(self)
+  msg.post(GUI, "set_paused", { paused = paused,
+    user_paused = self.user_paused })
+end
+
+function init(self)
+  msg.post(".", "acquire_input_focus")
+  self.save = load_save()
+  self.level, self.endless, self.wave, self.fails = 1, false, 1, 0
+  self.endless_score = 0
+  self.paused, self.user_paused, self.ad_paused = false, false, false
+  sfx.init(self.save.muted)
+  -- GD ad pause/resume: pause + mute during ads, resume after
+  -- (stale-pause-flag fix: show_play resets user_paused, and
+  -- ad_resume restores paused = user_paused in the view).
+  gd.init(function()
+    self.ad_paused = true
+    apply_mute(self)
+    msg.post(GUI, "ad_pause", {})
+  end, function()
+    self.ad_paused = false
+    apply_mute(self)
+    msg.post(GUI, "ad_resume", {})
+  end)
+  show_title(self)
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == hash("ui_play") then
+    -- Pre-roll only on the very first Play tap, as a direct
+    -- reaction to that input.
+    if not self.save.played_once then
+      self.save.played_once = true
+      persist(self)
+      gd.show_preroll()
+    end
+    -- Continue at the highest unlocked unstarred level, else L1.
+    local n = 1
+    for i = 1, self.save.unlocked do
+      if not self.save.stars[i] then n = i break end
+      n = math.min(i + 1, #levels.LEVELS)
+    end
+    start_level(self, n)
+  elseif message_id == hash("ui_levels") then
+    show_levels(self)
+  elseif message_id == hash("ui_level") then
+    if message.level <= self.save.unlocked then
+      start_level(self, message.level)
+    end
+  elseif message_id == hash("ui_endless") then
+    if not self.save.played_once then
+      self.save.played_once = true
+      persist(self)
+      gd.show_preroll()
+    end
+    self.fails, self.endless_score = 0, 0
+    start_wave(self, 1)
+  elseif message_id == hash("ui_menu") then
+    show_title(self)
+  elseif message_id == hash("ui_next") then
+    -- Interstitial only on Next, direct reaction to the tap.
+    gd.show_interstitial()
+    if self.endless then
+      start_wave(self, self.wave + 1)
+    elseif self.level < #levels.LEVELS then
+      start_level(self, self.level + 1)
+    else
+      show_levels(self)
+    end
+  elseif message_id == hash("ui_replay")
+      or message_id == hash("ui_try_again") then
+    if self.endless then start_wave(self, self.wave)
+    else start_level(self, self.level) end
+  elseif message_id == hash("ui_new_run") then
+    self.fails, self.endless_score = 0, 0
+    start_wave(self, 1)
+  elseif message_id == hash("level_won") then
+    if self.endless then
+      self.endless_score = self.endless_score + (message.score or 0)
+      if self.wave > self.save.endless_best then
+        self.save.endless_best = self.wave
+      end
+      if self.endless_score > self.save.endless_best_score then
+        self.save.endless_best_score = self.endless_score
+      end
+      persist(self)
+    else
+      local prev = self.save.stars[self.level] or 0
+      if (message.stars or 0) > prev then
+        self.save.stars[self.level] = message.stars
+      end
+      if self.level >= self.save.unlocked
+          and self.save.unlocked < #levels.LEVELS then
+        self.save.unlocked = self.level + 1
+      end
+      persist(self)
+    end
+    msg.post(GUI, "show_win", { score = message.score,
+      stars = message.stars, coins = message.coins,
+      missionok = message.missionok, endless = self.endless,
+      wave = self.wave, unlocked = self.save.unlocked })
+  elseif message_id == hash("level_lost") then
+    if self.endless then
+      self.fails = self.fails + 1
+      if self.fails >= 3 then
+        msg.post(GUI, "show_runover", { wave = self.wave,
+          fails = self.fails, score = self.endless_score,
+          best = self.save.endless_best })
+      else
+        msg.post(GUI, "show_lose", { coins = message.coins,
+          endless = true, wave = self.wave, fails = self.fails })
+      end
+    else
+      msg.post(GUI, "show_lose", { coins = message.coins,
+        endless = false, wave = 0, fails = 0 })
+    end
+  elseif message_id == hash("ui_pause") then
+    if self.screen == "play" then
+      set_paused(self, not self.user_paused, not self.user_paused)
+      sfx.play("sfx_pause")
+    end
+  elseif message_id == hash("ui_mute") then
+    self.save.muted = not self.save.muted
+    persist(self)
+    apply_mute(self)
+    msg.post(GUI, "set_muted", { muted = self.save.muted })
+  elseif message_id == hash("ui_unlock_all") then
+    self.save.unlocked = #levels.LEVELS
+    persist(self)
+    msg.post(GUI, "set_unlocked",
+      { unlocked = self.save.unlocked })
+  end
+end

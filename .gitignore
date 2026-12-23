@@ -1,0 +1,5 @@
+build/
+.internal/
+dist/html5/
+__pycache__/
+*.pyc

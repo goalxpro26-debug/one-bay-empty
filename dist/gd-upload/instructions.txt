@@ -1,0 +1,1 @@
+Tap or click a drum next to the empty bay to slide it in. Gold pips show its coin cost: heavy drums cost 3 coins, light ones 1. Line the drums up in order, left to right, top row then bottom row, with the empty bay last. Finish inside the coin budget to win. Undo is free. Keys: P pause, M mute, Z undo.
