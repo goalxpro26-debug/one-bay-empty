@@ -47,7 +47,7 @@ local function clear_nodes(self)
   self.buttons = {}
   self.drum_nodes = {}
   self.snow = {}
-  self.banner_node = nil
+  self.banner_node, self.banner_box = nil, nil
   self.mute_label = nil
 end
 
@@ -116,17 +116,25 @@ set_dbg = function(self, dbg)
 end
 
 banner = function(self, str, color)
-  if self.banner_node and node_alive(self.banner_node) then
-    gui.delete_node(self.banner_node)
-    for i, n in ipairs(self.nodes) do
-      if n == self.banner_node then table.remove(self.nodes, i) end
+  -- Delete the previous banner (text + backing box) directly;
+  -- the fade below runs on gui.animate regardless of the
+  -- game-logic paused flag, so an ad pause cannot strand it.
+  for _, key in ipairs({ "banner_node", "banner_box" }) do
+    if self[key] and node_alive(self[key]) then
+      gui.delete_node(self[key])
+      for i, n in ipairs(self.nodes) do
+        if n == self[key] then table.remove(self.nodes, i) end
+      end
     end
+    self[key] = nil
   end
-  box(self, 380, 556, 720, 38,
+  self.banner_box = box(self, 380, 556, 720, 38,
     vmath.vector4(0.05, 0.12, 0.20, 0.82), 19)
   self.banner_node = text(self, 380, 556, str, 0.92,
     color or GOLD, 20)
   gui.animate(self.banner_node, "color.w", 0, gui.EASING_LINEAR,
+    0.6, 1.6)
+  gui.animate(self.banner_box, "color.w", 0, gui.EASING_LINEAR,
     0.6, 1.6)
 end
 
@@ -159,6 +167,7 @@ update_title = function(self)
     "fails=" .. (self.fails or 0),
     "paused=" .. (self.paused and 1 or 0),
     "muted=" .. (self.muted and 1 or 0),
+    "pmuted=" .. (self.player_muted and 1 or 0),
     "auto=" .. (self.auto and 1 or 0),
     "dbg=" .. (self.dbg or ""),
   }
@@ -712,6 +721,7 @@ function init(self)
   self.level, self.wave, self.fails = 0, 0, 0
   self.unlocked, self.stars_table, self.endless_best = 1, {}, 0
   self.muted, self.paused, self.user_paused = false, false, false
+  self.player_muted = false
   self.auto, self.animating = false, false
   self.score, self.stars_won, self.missionok = 0, 0, false
   self.dbg, self.phase = "", 0
@@ -819,6 +829,11 @@ function on_message(self, message_id, message, sender)
     update_title(self)
   elseif message_id == hash("ad_resume") then
     self.paused = self.user_paused or false
+    update_title(self)
+  elseif message_id == hash("set_player_mute") then
+    -- GamePix Player sound toggle state, reported as pmuted= in
+    -- the verify title; does not flip the game's SOUND label.
+    self.player_muted = message.muted or false
     update_title(self)
   elseif message_id == hash("set_muted") then
     self.muted = message.muted

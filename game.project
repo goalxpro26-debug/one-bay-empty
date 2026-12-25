@@ -28,7 +28,4 @@ show_fullscreen_button = 0
 show_made_with_defold = 0
 
 [library]
-include_dirs = gamedistribution,audio,tweener,ludobits
-
-[gamedistribution]
-game_id = PLACEHOLDER
+include_dirs = audio,tweener,ludobits

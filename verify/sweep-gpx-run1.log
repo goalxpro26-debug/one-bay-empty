@@ -1,0 +1,19 @@
+serving /home/hatch/workspace/defold/projects/one-bay-empty/dist/html5/One Bay Empty on http://localhost:8948
+title: OBE|screen=title|level=0|cols=0|perm=|start=|coins=0|budget=0|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=
+unlocked: 12
+PASS  L1 First Snow Wash score=390/390 coins=12/12 stars=3 missionok=1
+PASS  L2 Coin Slot Row score=390/390 coins=16/16 stars=3 missionok=1
+PASS  L3 Steam Window score=390/390 coins=16/16 stars=3 missionok=1
+PASS  L4 Night Shift Bays score=390/390 coins=18/18 stars=3 missionok=1
+PASS  L5 Frozen Pipe Corner score=390/390 coins=18/18 stars=3 missionok=1
+PASS  L6 Soap Shelf End score=390/390 coins=22/22 stars=3 missionok=1
+PASS  L7 Quiet Machines score=380/380 coins=25/25 stars=3 missionok=1
+PASS  L8 Blizzard Closing score=380/380 coins=24/24 stars=3 missionok=1
+PASS  L9 Warm Towel Row score=380/380 coins=29/29 stars=3 missionok=1
+PASS  L10 Last Bus Wash score=380/380 coins=22/22 stars=3 missionok=1
+PASS  L11 Deep Winter Bays score=380/380 coins=33/33 stars=3 missionok=1
+PASS  L12 Morning Opening score=380/380 coins=31/31 stars=3 missionok=1
+errors=0 
+
+SWEEP 12/12 PASS
+sweep exit=0

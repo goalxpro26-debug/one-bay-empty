@@ -1,0 +1,395 @@
+{
+  "passed": 76,
+  "total": 76,
+  "results": [
+    {
+      "name": "page loads, title state reported",
+      "ok": true,
+      "detail": "OBE|screen=title|level=0|cols=0|perm=|start=|coins=0|budget=0|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg="
+    },
+    {
+      "name": "canvas non-blank (title distinct colors)",
+      "ok": true,
+      "detail": "distinct=271"
+    },
+    {
+      "name": "level defs parsed (12 levels, L1/L12 bot score+coins)",
+      "ok": true,
+      "detail": "defs=12 L1 bot=390/12 L12 bot=380/31"
+    },
+    {
+      "name": "GamePix SDK loads (window.GamePix object)",
+      "ok": true,
+      "detail": "{\"obj\":\"object\",\"lifecycle\":\"function\",\"ads\":\"function\",\"events\":\"function\",\"soundOff\":\"function\",\"soundOn\":\"function\",\"onSoundOff\":\"function\",\"onSoundOn\":\"function\"}"
+    },
+    {
+      "name": "GamePix lifecycle/ads/events API present",
+      "ok": true,
+      "detail": "{\"obj\":\"object\",\"lifecycle\":\"function\",\"ads\":\"function\",\"events\":\"function\",\"soundOff\":\"function\",\"soundOn\":\"function\",\"onSoundOff\":\"function\",\"onSoundOn\":\"function\"}"
+    },
+    {
+      "name": "soundOff/soundOn handlers declared (GamePix.soundOff + GamePix.on.*)",
+      "ok": true,
+      "detail": "{\"obj\":\"object\",\"lifecycle\":\"function\",\"ads\":\"function\",\"events\":\"function\",\"soundOff\":\"function\",\"soundOn\":\"function\",\"onSoundOff\":\"function\",\"onSoundOn\":\"function\"}"
+    },
+    {
+      "name": "GamePix loaded() reported from Lua at title",
+      "ok": true,
+      "detail": "flag=1"
+    },
+    {
+      "name": "no GameDistribution residue in page (GD_OPTIONS/gdsdk absent)",
+      "ok": true,
+      "detail": "{\"gdOptions\":\"undefined\",\"gdsdk\":\"undefined\"}"
+    },
+    {
+      "name": "HOW TO opens overlay",
+      "ok": true,
+      "detail": "OBE|screen=howto|level=0|cols=0|perm=|start=|coins=0|budget=0|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg="
+    },
+    {
+      "name": "HOW TO close returns to title",
+      "ok": true,
+      "detail": "OBE|screen=title|level=0|cols=0|perm=|start=|coins=0|budget=0|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg="
+    },
+    {
+      "name": "LEVELS opens level select (fresh profile, unlocked=1)",
+      "ok": true,
+      "detail": "OBE|screen=levels|level=0|cols=0|perm=|start=|coins=0|budget=0|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg="
+    },
+    {
+      "name": "locked level 12 click refused, still on levels screen",
+      "ok": true,
+      "detail": "OBE|screen=levels|level=0|cols=0|perm=|start=|coins=0|budget=0|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=refuse-locked"
+    },
+    {
+      "name": "BACK returns to title",
+      "ok": true,
+      "detail": "OBE|screen=title|level=0|cols=0|perm=|start=|coins=0|budget=0|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=refuse-locked"
+    },
+    {
+      "name": "pre-roll interstitial pauses then resumes",
+      "ok": true,
+      "detail": "sawPause=true unpaused=true"
+    },
+    {
+      "name": "GamePix gameStart() reported from Lua at first level",
+      "ok": true,
+      "detail": "flag=1"
+    },
+    {
+      "name": "PLAY starts level 1 (perm=start, coins 0, budget from lua)",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=1|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "UNDO with empty history refused (refuse-undo, coins 0)",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=refuse-undo"
+    },
+    {
+      "name": "empty bay click refused (refuse-empty, perm+coins same)",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=refuse-empty"
+    },
+    {
+      "name": "far drum 4 refused (refuse-far, coins 0)",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=refuse-far"
+    },
+    {
+      "name": "slide drum 1: perm matches JS mirror, coins=weight, last=drum",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,0,1,2,5,3|start=4,1,0,2,5,3|coins=2|budget=16|moves=1|last=1|repeats=0|heavy=0|big=0|weights=2|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=slid"
+    },
+    {
+      "name": "slide same drum back: perm=start, coins=2x weight, repeats=1",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=4|budget=16|moves=2|last=1|repeats=1|heavy=0|big=0|weights=2|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=slid"
+    },
+    {
+      "name": "UNDO x2 returns to start perm, coins 0",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=undo"
+    },
+    {
+      "name": "slide registers again before RESET",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,0,1,2,5,3|start=4,1,0,2,5,3|coins=2|budget=16|moves=1|last=1|repeats=0|heavy=0|big=0|weights=2|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=slid"
+    },
+    {
+      "name": "RESET restores start perm, coins 0",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=reset"
+    },
+    {
+      "name": "Z key undoes the slide (perm=start, coins 0)",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=undo"
+    },
+    {
+      "name": "R key resets to start perm, coins 0",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=reset"
+    },
+    {
+      "name": "P pauses in play",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=1|muted=0|pmuted=0|auto=0|dbg=reset"
+    },
+    {
+      "name": "slide click while paused refused (refuse-paused, moves 0)",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=1|muted=0|pmuted=0|auto=0|dbg=refuse-paused"
+    },
+    {
+      "name": "RESUME button unpauses",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=refuse-paused"
+    },
+    {
+      "name": "M key toggles mute",
+      "ok": true,
+      "detail": "muted 0 -> 1"
+    },
+    {
+      "name": "M key toggles mute back",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=refuse-paused"
+    },
+    {
+      "name": "HUD pause button pauses",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=1|muted=0|pmuted=0|auto=0|dbg=refuse-paused"
+    },
+    {
+      "name": "RESUME after HUD pause unpauses",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=refuse-paused"
+    },
+    {
+      "name": "A toggles autoplay bot on",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,3,2,5,0|start=4,1,0,2,5,3|coins=3|budget=16|moves=1|last=3|repeats=0|heavy=1|big=0|weights=4|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=1|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=1|dbg=slid"
+    },
+    {
+      "name": "autoplay wins L1 exact bot score/coins, stars=3, mission=1",
+      "ok": true,
+      "detail": "OBE|screen=win|level=1|cols=3|perm=1,2,3,4,5,0|start=4,1,0,2,5,3|coins=12|budget=16|moves=7|last=5|repeats=0|heavy=1|big=2|weights=7|mission=alternate|param=0|missionok=1|score=390|stars=3|unlocked=2|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=win"
+    },
+    {
+      "name": "level-complete interstitial pauses then resumes",
+      "ok": true,
+      "detail": "sawPause=true unpaused=true"
+    },
+    {
+      "name": "NEXT LEVEL starts level 2",
+      "ok": true,
+      "detail": "OBE|screen=play|level=2|cols=3|perm=4,5,1,2,0,3|start=4,5,1,2,0,3|coins=0|budget=20|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=2|missionok=0|score=0|stars=0|unlocked=2|endless=0|wave=0|fails=0|paused=1|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "HUD MENU returns to title",
+      "ok": true,
+      "detail": "OBE|screen=title|level=2|cols=3|perm=4,5,1,2,0,3|start=4,5,1,2,0,3|coins=0|budget=20|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=2|missionok=0|score=0|stars=0|unlocked=2|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "LEVELS shows unlocked>=2 after L1 win",
+      "ok": true,
+      "detail": "OBE|screen=levels|level=2|cols=3|perm=4,5,1,2,0,3|start=4,5,1,2,0,3|coins=0|budget=20|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=2|missionok=0|score=0|stars=0|unlocked=2|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "BACK from levels to title",
+      "ok": true,
+      "detail": "OBE|screen=title|level=2|cols=3|perm=4,5,1,2,0,3|start=4,5,1,2,0,3|coins=0|budget=20|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=2|missionok=0|score=0|stars=0|unlocked=2|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "U on title unlocks all (unlocked=12)",
+      "ok": true,
+      "detail": "OBE|screen=title|level=2|cols=3|perm=4,5,1,2,0,3|start=4,5,1,2,0,3|coins=0|budget=20|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=2|missionok=0|score=0|stars=0|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=unlock"
+    },
+    {
+      "name": "level 12 entered from grid (perm=start, budget from lua)",
+      "ok": true,
+      "detail": "OBE|screen=play|level=12|cols=4|perm=1,6,5,4,3,0,2,7|start=1,6,5,4,3,0,2,7|coins=0|budget=34|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=frugal|param=32|missionok=0|score=0|stars=0|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "autoplay wins L12 exact bot score/coins, stars=3, mission=1",
+      "ok": true,
+      "detail": "OBE|screen=win|level=12|cols=4|perm=1,2,3,4,5,6,7,0|start=1,6,5,4,3,0,2,7|coins=31|budget=34|moves=14|last=7|repeats=0|heavy=6|big=1|weights=7|mission=frugal|param=32|missionok=1|score=380|stars=3|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=win"
+    },
+    {
+      "name": "MENU via win panel returns to title",
+      "ok": true,
+      "detail": "OBE|screen=title|level=12|cols=4|perm=1,2,3,4,5,6,7,0|start=1,6,5,4,3,0,2,7|coins=31|budget=34|moves=14|last=7|repeats=0|heavy=6|big=1|weights=7|mission=frugal|param=32|missionok=1|score=380|stars=3|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=win"
+    },
+    {
+      "name": "JS mirror finds a back-and-forth losing plan for L1",
+      "ok": true,
+      "detail": "{\"drum\":1,\"turns\":9,\"coins\":18}"
+    },
+    {
+      "name": "losing plan reaches lose screen (coins > budget)",
+      "ok": true,
+      "detail": "OBE|screen=lose|level=1|cols=3|perm=4,0,1,2,5,3|start=4,1,0,2,5,3|coins=18|budget=16|moves=9|last=1|repeats=8|heavy=0|big=0|weights=2|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=lose"
+    },
+    {
+      "name": "TRY AGAIN returns to play at start perm, coins 0",
+      "ok": true,
+      "detail": "OBE|screen=play|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "HUD MENU from retry back to title",
+      "ok": true,
+      "detail": "OBE|screen=title|level=1|cols=3|perm=4,1,0,2,5,3|start=4,1,0,2,5,3|coins=0|budget=16|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "ENDLESS starts wave 1 (fails=0, start/budget = proof)",
+      "ok": true,
+      "detail": "OBE|screen=play|level=0|cols=4|perm=1,7,3,4,5,2,0,6|start=1,7,3,4,5,2,0,6|coins=0|budget=25|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=12|endless=1|wave=1|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "P pauses in endless",
+      "ok": true,
+      "detail": "OBE|screen=play|level=0|cols=4|perm=1,7,3,4,5,2,0,6|start=1,7,3,4,5,2,0,6|coins=0|budget=25|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=12|endless=1|wave=1|fails=0|paused=1|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "RESUME unpauses in endless",
+      "ok": true,
+      "detail": "OBE|screen=play|level=0|cols=4|perm=1,7,3,4,5,2,0,6|start=1,7,3,4,5,2,0,6|coins=0|budget=25|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=12|endless=1|wave=1|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "M toggles mute in endless",
+      "ok": true,
+      "detail": "muted 0 -> 1"
+    },
+    {
+      "name": "M toggles mute back in endless",
+      "ok": true,
+      "detail": "OBE|screen=play|level=0|cols=4|perm=1,7,3,4,5,2,0,6|start=1,7,3,4,5,2,0,6|coins=0|budget=25|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=12|endless=1|wave=1|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "autoplay wins endless wave 1 exact proof score/coins",
+      "ok": true,
+      "detail": "OBE|screen=win|level=0|cols=4|perm=1,2,3,4,5,6,7,0|start=1,7,3,4,5,2,0,6|coins=17|budget=25|moves=9|last=4|repeats=0|heavy=4|big=2|weights=5|mission=alternate|param=0|missionok=1|score=430|stars=3|unlocked=12|endless=1|wave=1|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=win proof=430/17"
+    },
+    {
+      "name": "endless NEXT interstitial pauses then resumes",
+      "ok": true,
+      "detail": "sawPause=true unpaused=true"
+    },
+    {
+      "name": "NEXT starts endless wave 2",
+      "ok": true,
+      "detail": "OBE|screen=play|level=0|cols=4|perm=2,4,0,7,1,5,6,3|start=2,4,0,7,1,5,6,3|coins=0|budget=25|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=3|missionok=0|score=0|stars=0|unlocked=12|endless=1|wave=2|fails=0|paused=1|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "endless losing plan 1 from live state",
+      "ok": true,
+      "detail": "wave=2 start=2,4,0,7,1,5,6,3 budget=25 plan={\"drum\":4,\"turns\":26,\"coins\":26}"
+    },
+    {
+      "name": "endless losing wave 1 reaches lose (fails=1)",
+      "ok": true,
+      "detail": "OBE|screen=lose|level=0|cols=4|perm=2,4,0,7,1,5,6,3|start=2,4,0,7,1,5,6,3|coins=26|budget=25|moves=26|last=4|repeats=25|heavy=0|big=0|weights=1|mission=gentle|param=3|missionok=1|score=0|stars=0|unlocked=12|endless=1|wave=2|fails=1|paused=0|muted=0|pmuted=0|auto=0|dbg=lose"
+    },
+    {
+      "name": "retry after endless fail 1 restarts same wave fresh",
+      "ok": true,
+      "detail": "OBE|screen=play|level=0|cols=4|perm=2,4,0,7,1,5,6,3|start=2,4,0,7,1,5,6,3|coins=0|budget=25|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=3|missionok=0|score=0|stars=0|unlocked=12|endless=1|wave=2|fails=1|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "endless losing plan 2 from live state",
+      "ok": true,
+      "detail": "wave=2 start=2,4,0,7,1,5,6,3 budget=25 plan={\"drum\":4,\"turns\":26,\"coins\":26}"
+    },
+    {
+      "name": "endless losing wave 2 reaches lose (fails=2)",
+      "ok": true,
+      "detail": "OBE|screen=lose|level=0|cols=4|perm=2,4,0,7,1,5,6,3|start=2,4,0,7,1,5,6,3|coins=26|budget=25|moves=26|last=4|repeats=25|heavy=0|big=0|weights=1|mission=gentle|param=3|missionok=1|score=0|stars=0|unlocked=12|endless=1|wave=2|fails=2|paused=0|muted=0|pmuted=0|auto=0|dbg=lose"
+    },
+    {
+      "name": "retry after endless fail 2 restarts same wave fresh",
+      "ok": true,
+      "detail": "OBE|screen=play|level=0|cols=4|perm=2,4,0,7,1,5,6,3|start=2,4,0,7,1,5,6,3|coins=0|budget=25|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=3|missionok=0|score=0|stars=0|unlocked=12|endless=1|wave=2|fails=2|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "endless losing plan 3 from live state",
+      "ok": true,
+      "detail": "wave=2 start=2,4,0,7,1,5,6,3 budget=25 plan={\"drum\":4,\"turns\":26,\"coins\":26}"
+    },
+    {
+      "name": "third endless fail reaches run-over (fails=3)",
+      "ok": true,
+      "detail": "OBE|screen=runover|level=0|cols=4|perm=2,4,0,7,1,5,6,3|start=2,4,0,7,1,5,6,3|coins=26|budget=25|moves=26|last=4|repeats=25|heavy=0|big=0|weights=1|mission=gentle|param=3|missionok=1|score=0|stars=0|unlocked=12|endless=1|wave=2|fails=3|paused=0|muted=0|pmuted=0|auto=0|dbg=runover"
+    },
+    {
+      "name": "NEW RUN restarts endless (wave=1, fails=0)",
+      "ok": true,
+      "detail": "OBE|screen=play|level=0|cols=4|perm=1,7,3,4,5,2,0,6|start=1,7,3,4,5,2,0,6|coins=0|budget=25|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=12|endless=1|wave=1|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "HUD MENU from new run back to title",
+      "ok": true,
+      "detail": "OBE|screen=title|level=0|cols=4|perm=1,7,3,4,5,2,0,6|start=1,7,3,4,5,2,0,6|coins=0|budget=25|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=alternate|param=0|missionok=0|score=0|stars=0|unlocked=12|endless=0|wave=1|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "Enter on title starts play",
+      "ok": true,
+      "detail": "OBE|screen=play|level=2|cols=3|perm=4,5,1,2,0,3|start=4,5,1,2,0,3|coins=0|budget=20|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=2|missionok=0|score=0|stars=0|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "final HUD MENU back to title",
+      "ok": true,
+      "detail": "OBE|screen=title|level=2|cols=3|perm=4,5,1,2,0,3|start=4,5,1,2,0,3|coins=0|budget=20|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=2|missionok=0|score=0|stars=0|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "soundOff handler mutes (pmuted=1, own mute unchanged)",
+      "ok": true,
+      "detail": "OBE|screen=title|level=2|cols=3|perm=4,5,1,2,0,3|start=4,5,1,2,0,3|coins=0|budget=20|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=2|missionok=0|score=0|stars=0|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=1|auto=0|dbg=start"
+    },
+    {
+      "name": "soundOn handler unmutes (pmuted=0, own mute unchanged)",
+      "ok": true,
+      "detail": "OBE|screen=title|level=2|cols=3|perm=4,5,1,2,0,3|start=4,5,1,2,0,3|coins=0|budget=20|moves=0|last=0|repeats=0|heavy=0|big=0|weights=0|mission=gentle|param=2|missionok=0|score=0|stars=0|unlocked=12|endless=0|wave=0|fails=0|paused=0|muted=0|pmuted=0|auto=0|dbg=start"
+    },
+    {
+      "name": "no \"soundOff function not declared\" warning in logs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "save file present in IndexedDB persistent mount (one-bay-empty)",
+      "ok": true,
+      "detail": "/data:21 stores=FILE_DATA FILE_DATA keys=[\"/data/.Defold\",\"/data/.one-bay-empty\",\"/data/.one-bay-empty/one-bay-empty.save\"]"
+    },
+    {
+      "name": "save/load: muted + unlocked persist across reload",
+      "ok": true,
+      "detail": "screen=title muted 1 -> 1 unlocked 12 -> 12"
+    },
+    {
+      "name": "GamePix loaded() reported again after reload",
+      "ok": true,
+      "detail": "flag=1"
+    },
+    {
+      "name": "soundOff/soundOn still declared after reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page/console errors (excluding favicon 404 + GamePix SDK noise)",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "logs": [
+    "log: Running...",
+    "log: %c    %c    Made with Defold    %c    %c    https://www.defold.com background: #fd6623; padding:5px 0; border: 5px; background: #272c31; color: #fafafa; padding:5px 0; background: #39a3e4; padding:5px 0; background: #ffffff; color: #000000; padding:5px 0;",
+    "log: ",
+    "log: Running...",
+    "log: ",
+    "log: %c    %c    Made with Defold    %c    %c    https://www.defold.com background: #fd6623; padding:5px 0; border: 5px; background: #272c31; color: #fafafa; padding:5px 0; background: #39a3e4; padding:5px 0; background: #ffffff; color: #000000; padding:5px 0;"
+  ]
+}

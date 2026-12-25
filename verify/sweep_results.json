@@ -149,24 +149,12 @@
   ],
   "errors": [],
   "logs": [
-    "log: noMinijuegosSDK false",
+    "IGNORED-REQFAIL(ad): https://integration.gamepix.com/sdk/v3/gamepix.sdk.js",
+    "error: Failed to load resource: net::ERR_PROXY_CONNECTION_FAILED",
     "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
-    "log: {depth: Object, top: Object, partner: Object}",
-    "log: %c %c %c GameDistribution.com HTML5 SDK | Version: 1.43.63 %c %c %c background: #9854d8 background: #6c2ca7 color: #fff; background: #450f78; background: #6c2ca7 background: #9854d8 background: #ffffff",
     "log: Running...",
-    "log: %c [developer-event] background: white; color:green; border-radius:3px;padding:6px;font-weight:bold {name: SDK_READY, data: Object, source: core}",
-    "log: %c [developer-event] background: white; color:green; border-radius:3px;padding:6px;font-weight:bold Loader frame does not exist, game frame must be runnning on its own. Game Id check is not possible {loc: http://localhost:8948/index.html}",
-    "log: noMinijuegosSDK true true false",
-    "log: [consent-check] returned by no rule undefined",
-    "log: [ad-system-init] allowed {adSystemInitAllowed: true, notDisabledByModuleClose: true, disabledByConsent: false}",
     "log: %c    %c    Made with Defold    %c    %c    https://www.defold.com background: #fd6623; padding:5px 0; border: 5px; background: #272c31; color: #fafafa; padding:5px 0; background: #39a3e4; padding:5px 0; background: #ffffff; color: #000000; padding:5px 0;",
     "log: ",
-    "log: 12/23/2026, 4:59:26 AM locus",
-    "log: opphb load success Response",
-    "log: %cPrebid display: inline-block; color: #fff; background: #3b88c3; padding: 1px 4px; border-radius: 3px; MESSAGE: DEBUG: Debug overrides enabled",
-    "warning: Handler scope is deprecated. Use arrow function or bind.",
-    "warning: Handler scope is deprecated. Use arrow function or bind.",
-    "error: The Cross-Origin-Opener-Policy header has been ignored, because the URL's origin was untrustworthy. It was defined either in the final response or a redirect. Please deliver the response using the HTTPS protocol. You can also use the 'localhost' origin instead. See https://www.w3.org/TR/powerful-fea",
     "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
   ]
 }
